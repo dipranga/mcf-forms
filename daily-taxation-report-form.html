@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taxation Daily Report</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --success-bg: #def7ec;
+      --success-text: #03543f;
+      --error-bg: #fde8e8;
+      --error-text: #9b1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15);
+    }
+
+    .property-ids-container {
+      margin-top: 12px;
+      padding: 14px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      display: none;
+    }
+
+    .property-ids-container.active {
+      display: block;
+    }
+
+    .property-id-row {
+      margin-bottom: 10px;
+    }
+
+    .property-id-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .property-id-row label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .status.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">&larr; Back to Forms</a>
+    <h1>Taxation Daily Report</h1>
+    <p class="subtitle">Submit daily zone-wise taxation data directly to the master sheet.</p>
+
+    <form id="taxationForm">
+      <!-- Zone Selection -->
+      <div class="form-group">
+        <label for="zone">Select Zone</label>
+        <select id="zone" name="zone" required>
+          <option value="" disabled selected>-- Choose a Zone --</option>
+          <option value="NIT Zone-I">NIT Zone-I</option>
+          <option value="NIT Zone-II">NIT Zone-II</option>
+          <option value="NIT Zone-III">NIT Zone-III</option>
+          <option value="Old Zone-I">Old Zone-I</option>
+          <option value="Old Zone-II">Old Zone-II</option>
+          <option value="Blb Zone-I">Blb Zone-I</option>
+          <option value="Blb Zone-II">Blb Zone-II</option>
+          <option value="Chandawali">Chandawali</option>
+        </select>
+      </div>
+
+      <!-- Report Date & Time -->
+      <div class="form-group">
+        <label for="reportDateTime">
+          Date &amp; Time
+          <span class="hint">Date and time for this daily report</span>
+        </label>
+        <input type="datetime-local" id="reportDateTime" name="reportDateTime" required />
+      </div>
+
+      <!-- Column 1: Number of Notices issued under section 129/130 -->
+      <div class="form-group">
+        <label for="noticesCount">
+          Number of Notices Issued (Section 129/130)
+          <span class="hint">Total notices issued in a single day</span>
+        </label>
+        <input
+          type="number"
+          id="noticesCount"
+          name="noticesCount"
+          min="0"
+          step="1"
+          placeholder="e.g., 12"
+          required
+        />
+      </div>
+
+      <!-- Column 2: Number of Sealed Property IDs + Dynamic Boxes -->
+      <div class="form-group">
+        <label for="sealedCount">
+          Number of Sealed Property IDs
+          <span class="hint">Numbers only. Property ID input boxes will appear automatically.</span>
+        </label>
+        <input
+          type="number"
+          id="sealedCount"
+          name="sealedCount"
+          min="0"
+          max="100"
+          step="1"
+          inputmode="numeric"
+          placeholder="e.g., 5"
+          required
+        />
+        <div id="propertyIdsContainer" class="property-ids-container"></div>
+      </div>
+
+      <!-- Column 3: Dues -->
+      <div class="form-group">
+        <label for="dues">
+          Dues (INR)
+          <span class="hint">Total pending/recovered dues amount</span>
+        </label>
+        <input
+          type="number"
+          id="dues"
+          name="dues"
+          min="0"
+          step="0.01"
+          placeholder="e.g., 45000"
+          required
+        />
+      </div>
+
+      <button type="submit" id="submitBtn">Submit Daily Report</button>
+      <div id="statusMsg" class="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+
+    const form = document.getElementById("taxationForm");
+    const reportDateTimeInput = document.getElementById("reportDateTime");
+    const sealedCountInput = document.getElementById("sealedCount");
+    const propertyIdsContainer = document.getElementById("propertyIdsContainer");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    // Pre-fill current local date & time
+    function setDefaultDateTime() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      reportDateTimeInput.value = now.toISOString().slice(0, 16);
+    }
+    setDefaultDateTime();
+
+    // Allow strictly non-negative integer input for Sealed Property count
+    sealedCountInput.addEventListener("input", () => {
+      // Strip any non-digit characters
+      sealedCountInput.value = sealedCountInput.value.replace(/[^0-9]/g, "");
+      const count = parseInt(sealedCountInput.value, 10) || 0;
+
+      // Cap at 100 boxes to prevent accidental browser lag
+      const safeCount = Math.min(count, 100);
+      propertyIdsContainer.innerHTML = "";
+
+      if (safeCount > 0) {
+        propertyIdsContainer.classList.add("active");
+        for (let i = 1; i <= safeCount; i++) {
+          const row = document.createElement("div");
+          row.className = "property-id-row";
+
+          const label = document.createElement("label");
+          label.setAttribute("for", `propertyId_${i}`);
+          label.textContent = `Sealed Property ID #${i}`;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = `propertyId_${i}`;
+          input.name = `propertyId_${i}`;
+          input.className = "property-id-input";
+          input.placeholder = `Enter Property ID ${i}`;
+          input.required = true;
+
+          row.appendChild(label);
+          row.appendChild(input);
+          propertyIdsContainer.appendChild(row);
+        }
+      } else {
+        propertyIdsContainer.classList.remove("active");
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.className = "status";
+      statusMsg.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      const propertyIds = Array.from(document.querySelectorAll(".property-id-input"))
+        .map((input) => input.value.trim());
+
+      const payload = {
+        zone: document.getElementById("zone").value,
+        reportDateTime: reportDateTimeInput.value,
+        noticesCount: document.getElementById("noticesCount").value,
+        sealedCount: sealedCountInput.value,
+        propertyIds: propertyIds,
+        dues: document.getElementById("dues").value
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          statusMsg.className = "status success";
+          statusMsg.textContent = result.message || "Report submitted successfully!";
+          form.reset();
+          propertyIdsContainer.innerHTML = "";
+          propertyIdsContainer.classList.remove("active");
+          setDefaultDateTime();
+        } else {
+          throw new Error(result.message || "Submission failed.");
+        }
+      } catch (err) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = "Error: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Daily Report";
+      }
+    });
+  </script>
+</body>
+</html>
