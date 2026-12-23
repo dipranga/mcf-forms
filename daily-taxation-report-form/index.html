@@ -18,19 +18,11 @@
       --error-bg: #fde8e8;
       --error-text: #9b1c1c;
     }
-
     * {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background-color: var(--bg);
-      color: var(--text);
-    }
-
+    body { margin: 0; padding: 24px 16px; background-color: var(--bg); color: var(--text); }
     .container {
       max-width: 600px;
       margin: 0 auto;
@@ -39,49 +31,13 @@
       border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
-
-    .back-link {
-      display: inline-block;
-      margin-bottom: 12px;
-      font-size: 0.9rem;
-      color: var(--primary);
-      text-decoration: none;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-    }
-
-    .subtitle {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 0.95rem;
-    }
-
-    .hint {
-      font-weight: 400;
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: block;
-      margin-top: 2px;
-    }
-
+    .back-link { display: inline-block; margin-bottom: 12px; font-size: 0.9rem; color: var(--primary); text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { margin: 0 0 24px; color: var(--muted); font-size: 0.92rem; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .hint { font-weight: 400; font-size: 0.82rem; color: var(--muted); display: block; margin-top: 2px; }
     input, select {
       width: 100%;
       padding: 10px 12px;
@@ -91,14 +47,9 @@
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15);
-    }
-
-    .property-ids-container {
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15); }
+    input[readonly] { background: #e5e7eb; color: var(--muted); cursor: not-allowed; }
+    .property-container {
       margin-top: 12px;
       padding: 14px;
       background: #f9fafb;
@@ -106,25 +57,11 @@
       border-radius: 8px;
       display: none;
     }
-
-    .property-ids-container.active {
-      display: block;
-    }
-
-    .property-id-row {
-      margin-bottom: 10px;
-    }
-
-    .property-id-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .property-id-row label {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: #374151;
-    }
-
+    .property-container.active { display: block; }
+    .property-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .property-row:last-child { margin-bottom: 0; }
+    .property-row label { font-size: 0.85rem; font-weight: 500; color: #374151; }
+    @media (max-width: 480px) { .property-row { grid-template-columns: 1fr; } }
     button[type="submit"] {
       width: 100%;
       padding: 12px;
@@ -138,45 +75,27 @@
       transition: background 0.2s;
       margin-top: 8px;
     }
-
-    button[type="submit"]:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    button[type="submit"]:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      display: none;
-    }
-
-    .status.success {
-      display: block;
-      background: var(--success-bg);
-      color: var(--success-text);
-    }
-
-    .status.error {
-      display: block;
-      background: var(--error-bg);
-      color: var(--error-text);
-    }
+    button[type="submit"]:hover:not(:disabled) { background: var(--primary-hover); }
+    button[type="submit"]:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status { margin-top: 16px; padding: 12px 14px; border-radius: 8px; font-size: 0.92rem; display: none; }
+    .status.success { display: block; background: var(--success-bg); color: var(--success-text); }
+    .status.error { display: block; background: var(--error-bg); color: var(--error-text); }
+    .notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 0.9rem; line-height: 1.45; }
+    .show-pass { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 400; font-size: 0.85rem; }
+    .show-pass input { width: auto; }
+    .field-error { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--error-text); }
+    input.invalid, input.invalid:focus { border-color: var(--error-text); }
   </style>
 </head>
 <body>
   <div class="container">
-    <a href="index.html" class="back-link">&larr; Back to Forms</a>
+    <a href="https://dipranga.github.io/mcf-forms" class="back-link">&larr; Back to Forms</a>
     <h1>Taxation Daily Report</h1>
     <p class="subtitle">Submit daily zone-wise taxation data directly to the master sheet.</p>
 
+    <p class="notice"><strong>Please note:</strong> each zone has only one report per day. If you submit again, the data you submitted earlier today will be <strong>deleted</strong> and replaced with the new data.</p>
+
     <form id="taxationForm">
-      <!-- Zone Selection -->
       <div class="form-group">
         <label for="zone">Select Zone</label>
         <select id="zone" name="zone" required>
@@ -192,67 +111,38 @@
         </select>
       </div>
 
-      <!-- Report Date & Time -->
       <div class="form-group">
-        <label for="reportDateTime">
-          Date &amp; Time
-          <span class="hint">Date and time for this daily report</span>
+        <label for="password">
+          Zone Password
+          <span class="hint">The password given to the authorised person of this zone</span>
         </label>
-        <input type="datetime-local" id="reportDateTime" name="reportDateTime" required />
+        <input type="password" id="password" autocomplete="current-password" autocapitalize="none" required />
+        <label class="show-pass"><input type="checkbox" id="showPassword" /> Show password</label>
       </div>
 
-      <!-- Column 1: Number of Notices issued under section 129/130 -->
+      <div class="form-group">
+        <label for="reportDate">
+          Date
+          <span class="hint">Today's date, filled automatically</span>
+        </label>
+        <input type="text" id="reportDate" readonly tabindex="-1" />
+      </div>
+
       <div class="form-group">
         <label for="noticesCount">
           Number of Notices Issued (Section 129/130)
           <span class="hint">Total notices issued in a single day</span>
         </label>
-        <input
-          type="number"
-          id="noticesCount"
-          name="noticesCount"
-          min="0"
-          step="1"
-          placeholder="e.g., 12"
-          required
-        />
+        <input type="number" id="noticesCount" min="0" step="1" placeholder="e.g., 12" required />
       </div>
 
-      <!-- Column 2: Number of Sealed Property IDs + Dynamic Boxes -->
       <div class="form-group">
         <label for="sealedCount">
           Number of Sealed Property IDs
-          <span class="hint">Numbers only. Property ID input boxes will appear automatically.</span>
+          <span class="hint">Property ID and Default Amount boxes will appear automatically (maximum 100).</span>
         </label>
-        <input
-          type="number"
-          id="sealedCount"
-          name="sealedCount"
-          min="0"
-          max="100"
-          step="1"
-          inputmode="numeric"
-          placeholder="e.g., 5"
-          required
-        />
-        <div id="propertyIdsContainer" class="property-ids-container"></div>
-      </div>
-
-      <!-- Column 3: Dues -->
-      <div class="form-group">
-        <label for="dues">
-          Dues (INR)
-          <span class="hint">Total pending/recovered dues amount</span>
-        </label>
-        <input
-          type="number"
-          id="dues"
-          name="dues"
-          min="0"
-          step="0.01"
-          placeholder="e.g., 45000"
-          required
-        />
+        <input type="number" id="sealedCount" min="0" max="100" step="1" inputmode="numeric" placeholder="e.g., 5" required />
+        <div id="propertyContainer" class="property-container"></div>
       </div>
 
       <button type="submit" id="submitBtn">Submit Daily Report</button>
@@ -264,94 +154,118 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBD4pUHTbIRmrAXN1zSWUcci1-6WrSzZKZJiadaPms-gXKdrq-Qisux8ODirXwwkz8/exec";
 
     const form = document.getElementById("taxationForm");
-    const reportDateTimeInput = document.getElementById("reportDateTime");
+    const reportDateInput = document.getElementById("reportDate");
     const sealedCountInput = document.getElementById("sealedCount");
-    const propertyIdsContainer = document.getElementById("propertyIdsContainer");
+    const container = document.getElementById("propertyContainer");
     const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
 
-    // Pre-fill current local date & time
-    function setDefaultDateTime() {
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      reportDateTimeInput.value = now.toISOString().slice(0, 16);
+    // Display only: the saved date is set by the Apps Script (IST)
+    function showToday() {
+      reportDateInput.value = new Date()
+        .toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" });
     }
-    setDefaultDateTime();
+    showToday();
 
-    // Allow strictly non-negative integer input for Sealed Property count
-    sealedCountInput.addEventListener("input", () => {
-      // Strip any non-digit characters
-      sealedCountInput.value = sealedCountInput.value.replace(/[^0-9]/g, "");
-      const count = parseInt(sealedCountInput.value, 10) || 0;
+    // Capitalises the ID and shows an error for characters that are not allowed, without removing them
+    function addIdCheck(wrap, input) {
+      const error = document.createElement("span");
+      error.className = "field-error";
+      error.id = `${input.id}_error`;
+      input.setAttribute("aria-describedby", error.id);
+      wrap.appendChild(error);
 
-      // Cap at 100 boxes to prevent accidental browser lag
-      const safeCount = Math.min(count, 100);
-      propertyIdsContainer.innerHTML = "";
+      input.addEventListener("input", () => {
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        input.value = input.value.toUpperCase();
+        input.setSelectionRange(start, end);
 
-      if (safeCount > 0) {
-        propertyIdsContainer.classList.add("active");
-        for (let i = 1; i <= safeCount; i++) {
-          const row = document.createElement("div");
-          row.className = "property-id-row";
+        const value = input.value.trim();
+        const valid = value === "" || /^(?=.*[A-Z0-9])[A-Z0-9-]+$/.test(value);
+        const message = valid ? "" : "Only letters, digits and dashes (-) are allowed.";
+        error.textContent = message;
+        input.classList.toggle("invalid", !valid);
+        input.setCustomValidity(message); // blocks submission until corrected
+      });
+    }
 
-          const label = document.createElement("label");
-          label.setAttribute("for", `propertyId_${i}`);
-          label.textContent = `Sealed Property ID #${i}`;
-
-          const input = document.createElement("input");
-          input.type = "text";
-          input.id = `propertyId_${i}`;
-          input.name = `propertyId_${i}`;
-          input.className = "property-id-input";
-          input.placeholder = `Enter Property ID ${i}`;
-          input.required = true;
-
-          row.appendChild(label);
-          row.appendChild(input);
-          propertyIdsContainer.appendChild(row);
-        }
-      } else {
-        propertyIdsContainer.classList.remove("active");
+    function makeField(labelText, id, type, className, placeholder) {
+      const wrap = document.createElement("div");
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText;
+      const input = document.createElement("input");
+      input.id = id;
+      input.type = type;
+      input.className = className;
+      input.placeholder = placeholder;
+      input.required = true;
+      if (type === "number") {
+        input.min = "0";
+        input.step = "0.01";
       }
+      wrap.append(label, input);
+      if (className === "property-id") addIdCheck(wrap, input);
+      return wrap;
+    }
+
+    // Add or remove only the rows needed, so typed values are not lost
+    function syncRows() {
+      const count = Math.min(parseInt(sealedCountInput.value, 10) || 0, 100);
+      while (container.children.length > count) container.lastChild.remove();
+      for (let i = container.children.length + 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "property-row";
+        row.append(
+          makeField(`Sealed Property ID #${i}`, `propertyId_${i}`, "text", "property-id", `Enter Property ID ${i}`),
+          makeField(`Default Amount #${i} (INR)`, `defaultAmount_${i}`, "number", "default-amount", "e.g., 45000")
+        );
+        container.appendChild(row);
+      }
+      container.classList.toggle("active", count > 0);
+    }
+    sealedCountInput.addEventListener("input", syncRows);
+
+    const passwordInput = document.getElementById("password");
+    document.getElementById("showPassword").addEventListener("change", (e) => {
+      passwordInput.type = e.target.checked ? "text" : "password";
     });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusMsg.className = "status";
       statusMsg.textContent = "";
+
+      const zone = document.getElementById("zone").value;
+      if (!confirm(`Submit today's report for ${zone}?\n\nIf a report was already submitted today for this zone, it will be deleted and replaced with this data.`)) return;
+
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
-      const propertyIds = Array.from(document.querySelectorAll(".property-id-input"))
-        .map((input) => input.value.trim());
+      const properties = Array.from(container.children).map((row) => ({
+        propertyId: row.querySelector(".property-id").value.trim(),
+        defaultAmount: row.querySelector(".default-amount").value
+      }));
 
       const payload = {
-        zone: document.getElementById("zone").value,
-        reportDateTime: reportDateTimeInput.value,
+        password: document.getElementById("password").value,
+        zone: zone,
         noticesCount: document.getElementById("noticesCount").value,
         sealedCount: sealedCountInput.value,
-        propertyIds: propertyIds,
-        dues: document.getElementById("dues").value
+        properties: properties
       };
 
       try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-
+        const response = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const result = await response.json();
-
-        if (result.status === "success") {
-          statusMsg.className = "status success";
-          statusMsg.textContent = result.message || "Report submitted successfully!";
-          form.reset();
-          propertyIdsContainer.innerHTML = "";
-          propertyIdsContainer.classList.remove("active");
-          setDefaultDateTime();
-        } else {
-          throw new Error(result.message || "Submission failed.");
-        }
+        if (result.status !== "success") throw new Error(result.message || "Submission failed.");
+        statusMsg.className = "status success";
+        statusMsg.textContent = result.message;
+        form.reset();
+        passwordInput.type = "password";
+        syncRows();
+        showToday();
       } catch (err) {
         statusMsg.className = "status error";
         statusMsg.textContent = "Error: " + err.message;
