@@ -58,10 +58,9 @@
       display: none;
     }
     .property-container.active { display: block; }
-    .property-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .property-row { margin-bottom: 10px; }
     .property-row:last-child { margin-bottom: 0; }
     .property-row label { font-size: 0.85rem; font-weight: 500; color: #374151; }
-    @media (max-width: 480px) { .property-row { grid-template-columns: 1fr; } }
     button[type="submit"] {
       width: 100%;
       padding: 12px;
@@ -91,7 +90,7 @@
     <h1>Taxation Daily Report</h1>
     <p class="subtitle">Submit daily zone-wise taxation data directly to the master sheet.</p>
 
-    <p class="notice"><strong>Please note:</strong> each zone has only one report per day. If you submit again, the data you submitted earlier today will be <strong>deleted</strong> and replaced with the new data.</p>
+    <p class="notice"><strong>Please note:</strong> the report is always for the <strong>previous day</strong>, and each zone has only one report per date. If you submit again, the data you submitted earlier for that date will be <strong>deleted</strong> and replaced with the new data.</p>
 
     <form id="taxationForm">
       <div class="form-group">
@@ -112,7 +111,7 @@
       <div class="form-group">
         <label for="reportDate">
           Date
-          <span class="hint">Today's date, filled automatically</span>
+          <span class="hint">Yesterday's date, filled automatically</span>
         </label>
         <input type="text" id="reportDate" readonly tabindex="-1" />
       </div>
@@ -128,10 +127,18 @@
       <div class="form-group">
         <label for="sealedCount">
           Number of Sealed Property IDs
-          <span class="hint">Property ID and Default Amount boxes will appear automatically (maximum 100).</span>
+          <span class="hint">Property ID boxes will appear automatically (maximum 100).</span>
         </label>
         <input type="number" id="sealedCount" min="0" max="100" step="1" inputmode="numeric" placeholder="e.g., 5" required />
         <div id="propertyContainer" class="property-container"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="recoveredAmount">
+          Recovered Amount (INR)
+          <span class="hint">Total amount recovered on the report date (enter 0 if none)</span>
+        </label>
+        <input type="number" id="recoveredAmount" min="0" step="0.01" inputmode="decimal" placeholder="e.g., 45000" required />
       </div>
 
       <button type="submit" id="submitBtn">Submit Daily Report</button>
@@ -150,11 +157,11 @@
     const statusMsg = document.getElementById("statusMsg");
 
     // Display only: the saved date is set by the Apps Script (IST)
-    function showToday() {
-      reportDateInput.value = new Date()
+    function showReportDate() {
+      reportDateInput.value = new Date(Date.now() - 24 * 60 * 60 * 1000)
         .toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" });
     }
-    showToday();
+    showReportDate();
 
     // Capitalises the ID and shows an error for characters that are not allowed, without removing them
     function addIdCheck(wrap, input) {
@@ -190,10 +197,6 @@
       input.className = className;
       input.placeholder = placeholder;
       input.required = true;
-      if (type === "number") {
-        input.min = "0";
-        input.step = "0.01";
-      }
       wrap.append(label, input);
       if (className === "property-id") addIdCheck(wrap, input);
       return wrap;
@@ -206,10 +209,7 @@
       for (let i = container.children.length + 1; i <= count; i++) {
         const row = document.createElement("div");
         row.className = "property-row";
-        row.append(
-          makeField(`Sealed Property ID #${i}`, `propertyId_${i}`, "text", "property-id", `Enter Property ID ${i}`),
-          makeField(`Default Amount #${i} (INR)`, `defaultAmount_${i}`, "number", "default-amount", "e.g., 45000")
-        );
+        row.append(makeField(`Sealed Property ID #${i}`, `propertyId_${i}`, "text", "property-id", `Enter Property ID ${i}`));
         container.appendChild(row);
       }
       container.classList.toggle("active", count > 0);
@@ -222,21 +222,23 @@
       statusMsg.textContent = "";
 
       const zone = document.getElementById("zone").value;
-      if (!confirm(`Submit today's report for ${zone}?\n\nIf a report was already submitted today for this zone, it will be deleted and replaced with this data.`)) return;
+      showReportDate(); // in case the page was left open past midnight
+      const reportDate = reportDateInput.value;
+      if (!confirm(`Submit the report of ${zone} for ${reportDate}?\n\nIf a report was already submitted for this zone and date, it will be deleted and replaced with this data.`)) return;
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
 
       const properties = Array.from(container.children).map((row) => ({
-        propertyId: row.querySelector(".property-id").value.trim(),
-        defaultAmount: row.querySelector(".default-amount").value
+        propertyId: row.querySelector(".property-id").value.trim()
       }));
 
       const payload = {
         zone: zone,
         noticesCount: document.getElementById("noticesCount").value,
         sealedCount: sealedCountInput.value,
-        properties: properties
+        properties: properties,
+        recoveredAmount: document.getElementById("recoveredAmount").value
       };
 
       try {
@@ -247,7 +249,7 @@
         statusMsg.textContent = result.message;
         form.reset();
         syncRows();
-        showToday();
+        showReportDate();
       } catch (err) {
         statusMsg.className = "status error";
         statusMsg.textContent = "Error: " + err.message;
