@@ -82,6 +82,16 @@
     .notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 0.9rem; line-height: 1.45; }
     .field-error { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--error-text); }
     input.invalid, input.invalid:focus { border-color: var(--error-text); }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: var(--card); overflow-y: auto; }
+    .overlay[hidden], .overlay [hidden] { display: none; }
+    .overlay h2 { margin: 0; font-size: 1.6rem; }
+    .overlay p { margin: 0; max-width: 420px; color: var(--muted); line-height: 1.5; }
+    .overlay-icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; font-weight: 700; }
+    .overlay.loading .overlay-icon { border: 7px solid #dbe7ff; border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+    .overlay.success .overlay-icon { background: var(--success-bg); color: var(--success-text); }
+    .overlay.error .overlay-icon { background: var(--error-bg); color: var(--error-text); }
+    .overlay button { min-width: 180px; padding: 12px 20px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -144,6 +154,13 @@
       <button type="submit" id="submitBtn">Submit Daily Report</button>
       <div id="statusMsg" class="status"></div>
     </form>
+  </div>
+
+  <div id="overlay" class="overlay" role="alertdialog" aria-labelledby="overlayTitle" aria-describedby="overlayText" hidden>
+    <div id="overlayIcon" class="overlay-icon" aria-hidden="true"></div>
+    <h2 id="overlayTitle"></h2>
+    <p id="overlayText"></p>
+    <button type="button" id="overlayBtn"></button>
   </div>
 
   <script>
@@ -216,6 +233,39 @@
     }
     sealedCountInput.addEventListener("input", syncRows);
 
+    // Full-page status screen. The form behind it cannot be used while it is open.
+    const overlay = document.getElementById("overlay");
+    const overlayBtn = document.getElementById("overlayBtn");
+    const page = document.querySelector(".container");
+    let sending = false;
+
+    function showOverlay(state, title, text, buttonText) {
+      overlay.className = `overlay ${state}`;
+      document.getElementById("overlayIcon").textContent = { success: "\u2713", error: "!" }[state] || "";
+      document.getElementById("overlayTitle").textContent = title;
+      document.getElementById("overlayText").textContent = text;
+      overlayBtn.textContent = buttonText || "";
+      overlayBtn.hidden = !buttonText;
+      overlay.hidden = false;
+      page.inert = true;
+      document.body.style.overflow = "hidden";
+      if (buttonText) overlayBtn.focus();
+    }
+
+    overlayBtn.addEventListener("click", () => {
+      overlay.hidden = true;
+      page.inert = false;
+      document.body.style.overflow = "";
+      window.scrollTo(0, 0);
+    });
+
+    // Browser warning if the user tries to close or refresh while the report is being sent
+    window.addEventListener("beforeunload", (e) => {
+      if (!sending) return;
+      e.preventDefault();
+      e.returnValue = "";
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusMsg.className = "status";
@@ -226,8 +276,9 @@
       const reportDate = reportDateInput.value;
       if (!confirm(`Submit the report of ${zone} for ${reportDate}?\n\nIf a report was already submitted for this zone and date, it will be deleted and replaced with this data.`)) return;
 
+      sending = true;
       submitBtn.disabled = true;
-      submitBtn.textContent = "Submitting...";
+      showOverlay("loading", "Submitting your report...", "Please wait. Do not close or refresh this page.");
 
       const properties = Array.from(container.children).map((row) => ({
         propertyId: row.querySelector(".property-id").value.trim()
@@ -244,18 +295,20 @@
       try {
         const response = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const result = await response.json();
-        if (result.status !== "success") throw new Error(result.message || "Submission failed.");
-        statusMsg.className = "status success";
-        statusMsg.textContent = result.message;
+        if (result.status !== "success") {
+          showOverlay("error", "Report not submitted", result.message || "Submission failed.", "Go back to form");
+          return;
+        }
         form.reset();
         syncRows();
         showReportDate();
+        showOverlay("success", "Submitted successfully", `${result.message} You can now close this page.`, "OK");
       } catch (err) {
-        statusMsg.className = "status error";
-        statusMsg.textContent = "Error: " + err.message;
+        showOverlay("error", "Submission not confirmed",
+          "Check your internet connection and submit again. Submitting again will not create a duplicate.", "Go back to form");
       } finally {
+        sending = false;
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Daily Report";
       }
     });
   </script>
