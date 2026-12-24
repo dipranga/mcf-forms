@@ -1,6 +1,5 @@
 var TZ = "Asia/Kolkata";
 
-var SETTINGS_SHEET = "Settings"; // passwords live in the Google Sheet, never in this code
 var COLUMN_WIDTH = 119; // pixels
 var ZONES = [
   "NIT Zone-I", "NIT Zone-II", "NIT Zone-III", "Old Zone-I",
@@ -17,36 +16,6 @@ var HEADERS = [
 ];
 var MERGE_COLUMNS = [1, 2, 3, 4]; // merged across all property rows of one zone
 
-// Run this once from the Apps Script editor: creates the Settings tab with a random password per zone
-function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (getSettingsSheet()) return;
-  var sheet = ss.insertSheet(SETTINGS_SHEET, ss.getNumSheets());
-  sheet.appendRow(["Zone", "Password"]);
-  ZONES.forEach(function (zone) { sheet.appendRow([zone, randomPassword()]); });
-  sheet.getRange(1, 1, 1, 2).setFontWeight("bold");
-  sheet.setFrozenRows(1);
-  sheet.setColumnWidths(1, 2, 220);
-}
-
-// Returns the Settings tab, renaming an older "Passwords" tab so existing passwords are kept
-function getSettingsSheet() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SETTINGS_SHEET);
-  if (sheet) return sheet;
-  var old = ss.getSheetByName("Passwords");
-  if (old) old.setName(SETTINGS_SHEET);
-  return old;
-}
-
-// 8 characters, leaving out look-alikes such as 0/O and 1/l
-function randomPassword() {
-  var chars = "abcdefghjkmnpqrstuvwxyz23456789";
-  var password = "";
-  for (var i = 0; i < 8; i++) password += chars.charAt(Math.floor(Math.random() * chars.length));
-  return password;
-}
-
 function doPost(e) {
   // Prevent race conditions when multiple zones submit simultaneously
   var lock = LockService.getScriptLock();
@@ -62,11 +31,6 @@ function doPost(e) {
     var sealedCount = Number(data.sealedCount) || 0;
 
     if (ZONES.indexOf(data.zone) === -1) return reply("error", "Select a valid zone.");
-
-    if (!passwordMatches(data.zone, data.password)) {
-      Utilities.sleep(2000); // slows down password guessing
-      return reply("error", "Wrong password for " + data.zone + ".");
-    }
 
     if (items.length !== sealedCount) {
       return reply("error", "Property details do not match the count. Refresh the page and try again.");
@@ -137,15 +101,6 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function passwordMatches(zone, password) {
-  var sheet = getSettingsSheet();
-  var entered = String(password || "").trim();
-  if (!sheet || !entered) return false;
-  return sheet.getDataRange().getValues().some(function (row) {
-    return String(row[0]).trim() === zone && String(row[1]).trim() === entered;
-  });
 }
 
 // Finds today's rows for a zone: its first row plus the blank-zone rows below it
