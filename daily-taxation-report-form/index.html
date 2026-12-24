@@ -81,8 +81,6 @@
     .status.success { display: block; background: var(--success-bg); color: var(--success-text); }
     .status.error { display: block; background: var(--error-bg); color: var(--error-text); }
     .notice { margin: 0 0 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 0.9rem; line-height: 1.45; }
-    .show-pass { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 400; font-size: 0.85rem; }
-    .show-pass input { width: auto; }
     .field-error { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--error-text); }
     input.invalid, input.invalid:focus { border-color: var(--error-text); }
   </style>
@@ -109,15 +107,6 @@
           <option value="Blb Zone-II">Blb Zone-II</option>
           <option value="Chandawali">Chandawali</option>
         </select>
-      </div>
-
-      <div class="form-group">
-        <label for="password">
-          Zone Password
-          <span class="hint">The password given to the authorised person of this zone</span>
-        </label>
-        <input type="password" id="password" autocomplete="current-password" autocapitalize="none" required />
-        <label class="show-pass"><input type="checkbox" id="showPassword" /> Show password</label>
       </div>
 
       <div class="form-group">
@@ -227,11 +216,6 @@
     }
     sealedCountInput.addEventListener("input", syncRows);
 
-    const passwordInput = document.getElementById("password");
-    document.getElementById("showPassword").addEventListener("change", (e) => {
-      passwordInput.type = e.target.checked ? "text" : "password";
-    });
-
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusMsg.className = "status";
@@ -249,7 +233,6 @@
       }));
 
       const payload = {
-        password: document.getElementById("password").value,
         zone: zone,
         noticesCount: document.getElementById("noticesCount").value,
         sealedCount: sealedCountInput.value,
@@ -263,7 +246,6 @@
         statusMsg.className = "status success";
         statusMsg.textContent = result.message;
         form.reset();
-        passwordInput.type = "password";
         syncRows();
         showToday();
       } catch (err) {
